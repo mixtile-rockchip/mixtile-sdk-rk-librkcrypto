@@ -17,7 +17,7 @@
 #include "rkcrypto_mem.h"
 #include "rkcrypto_trace.h"
 #include "rk_list.h"
-#include "dma-heap.h"
+#include "rk-dma-heap.h"
 
 #ifndef ARRAY_SIZE
 #define ARRAY_SIZE(x) (sizeof(x) / sizeof((x)[0]))
@@ -184,7 +184,7 @@ static struct mem_pool_node *crypto_alloc_node_dma_heap(int dma_node_fd, uint32_
 	int ret = -1;
 	size_t min_size;
 	struct mem_pool_node *node = NULL;
-	struct dma_heap_allocation_data req = {
+	struct rk_dma_heap_allocation_data req = {
 		.len = size,
 		.fd_flags = O_CLOEXEC | O_RDWR,
 	};
@@ -200,9 +200,9 @@ static struct mem_pool_node *crypto_alloc_node_dma_heap(int dma_node_fd, uint32_
 	memset(node, 0x00, sizeof(*node));
 
 	req.fd = 0;
-	ret = ioctl(dma_node_fd, DMA_HEAP_IOCTL_ALLOC, &req);
+	ret = ioctl(dma_node_fd, RK_DMA_HEAP_IOCTL_ALLOC, &req);
 	if (ret < 0) {
-		E_TRACE("DMA_HEAP_ALLOC_BUFFER failed\n");
+		E_TRACE("RK_DMA_HEAP_IOCTL_ALLOC failed\n");
 		free(node);
 		return NULL;
 	}
