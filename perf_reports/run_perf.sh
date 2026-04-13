@@ -73,9 +73,12 @@ if [ -f "${DDR_PATH}/cur_freq" ]; then
     cur_ddr=$(cat "${DDR_PATH}/cur_freq")
     echo "DDR  current frequency: ${cur_ddr} Hz"
 else
-    freq=$(grep -E 'scmi_clk_ddr|sclk_ddr|sclk_ddrc|clk_ddrphy' /sys/kernel/debug/clk/clk_summary 2>/dev/null | \
-       awk '{for(i=1;i<=NF;i++) if($i ~ /^[0-9]+$/ && $i>1000000) f=$i} END{print f}')
-    [ -n "$freq" ] && echo "DDR  current frequency: ${freq} Hz" || echo "DDR  current frequency: N/A"
+    # 修复：文件名跟在 awk 后面，不换行，命令完整闭合
+    freq=$(awk '/^[[:space:]]*scmi_clk_ddr/ {print $5; exit}
+               /^[[:space:]]*sclk_ddr/ {print $5; exit}
+               /^[[:space:]]*clk_ddrphy/ {print $5; exit}' /sys/kernel/debug/clk/clk_summary 2>/dev/null)
+    
+    [ -n "$freq" ] && echo "DDR current frequency: ${freq} Hz" || echo "DDR current frequency: N/A"
 fi
 
 # Step 5: dump crypto module frequencies
