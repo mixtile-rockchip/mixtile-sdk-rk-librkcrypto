@@ -258,9 +258,10 @@ static struct sess_id_node *rk_get_sess_node(uint32_t sess_id)
 	pthread_mutex_lock(&sess_mutex);
 
 	list_for_each(pos, &sess_id_list) {
-		node = list_entry(pos, struct sess_id_node, list);
+		struct sess_id_node *tmp = list_entry(pos, struct sess_id_node, list);
 
-		if (node->sess_id == sess_id) {
+		if (tmp->sess_id == sess_id) {
+			node = tmp;
 			goto exit;
 		}
 	}
@@ -420,8 +421,10 @@ RK_RES rk_crypto_init(void)
 
 	return RK_CRYPTO_SUCCESS;
 error:
-	if (cryptodev_fd >= 0)
+	if (cryptodev_fd >= 0) {
 		close(cryptodev_fd);
+		cryptodev_fd = -1;
+	}
 
 	return RK_CRYPTO_ERR_GENERIC;
 }
@@ -604,8 +607,12 @@ RK_RES rk_ae_init(const rk_ae_config *config, rk_handle *handle)
 
 	ae_priv->iv = (void *)config->iv;
 
-	return rk_create_session(&sess, RK_CONFIG_TYPE_AE,
-				 config, (void *)ae_priv, handle);
+	res = rk_create_session(&sess, RK_CONFIG_TYPE_AE,
+				config, (void *)ae_priv, handle);
+	if (res)
+		free(ae_priv);
+
+	return res;
 }
 
 static RK_RES ae_set_aad(rk_handle handle, int aad_fd, uint8_t *aad_virt)
