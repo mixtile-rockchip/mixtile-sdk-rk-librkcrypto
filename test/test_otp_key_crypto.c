@@ -234,15 +234,15 @@ static int test_otp_key_item_virt(uint32_t key_id, const struct test_otp_key_ite
 					       test_mode_name(mode), test_op_name(operation));
 					res = 0;
 					continue;
-				} else if (res) {
-					printf("rk_oem_otp_key_cipher_virt fail! 0x%08x\n", res);
+				} else if (rk_res) {
+					printf("rk_oem_otp_key_cipher_virt fail! 0x%08x\n", rk_res);
 					goto exit;
 				}
 
 				rk_res = soft_cipher(algo, mode, operation, key, key_len,
 						  cipher_cfg.iv, plain, data_len, cipher_soft);
-				if (res) {
-					printf("soft_cipher fail! 0x%08x\n", res);
+				if (rk_res) {
+					printf("soft_cipher fail! 0x%08x\n", rk_res);
 					res = -1;
 					goto exit;
 				}
@@ -372,16 +372,16 @@ static int test_otp_key_item_fd(uint32_t key_id, const struct test_otp_key_item 
 					       test_mode_name(mode), test_op_name(operation));
 					res = 0;
 					continue;
-				} else if (res) {
-					printf("rk_oem_otp_key_cipher fail! 0x%08x\n", res);
+				} else if (rk_res) {
+					printf("rk_oem_otp_key_cipher fail! 0x%08x\n", rk_res);
 					goto exit;
 				}
 
 				rk_res = soft_cipher(algo, mode, operation, key, key_len,
 						  cipher_cfg.iv, plain->vaddr, data_len,
 						  cipher_soft);
-				if (res) {
-					printf("soft_cipher fail! 0x%08x\n", res);
+				if (rk_res) {
+					printf("soft_cipher fail! 0x%08x\n", rk_res);
 					res = -1;
 					goto exit;
 				}
